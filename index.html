@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خزنة المستندات</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f766e">
+</head>
+<body>
+<div class="wrap">
+
+<!-- المصادقة -->
+<div id="auth">
+ <h1>🗂️ خزنة المستندات</h1>
+ <div class="card" id="vLogin">
+  <h2>تسجيل الدخول</h2>
+  <label>اسم المستخدم</label><input id="lu" autocomplete="username">
+  <label>كلمة المرور</label><input id="lp" type="password" autocomplete="current-password">
+  <label>أو الرقم السري (إن فعّلته) مع اسم المستخدم أعلاه</label><input id="lpin" type="password" inputmode="numeric" maxlength="6" placeholder="4 إلى 6 أرقام"><button class="s" onclick="loginPin()" style="margin-bottom:10px">🔒 دخول بالرقم السري</button>
+  <div class="row"><button onclick="login()">دخول</button><button class="s" onclick="show('vReg')">حساب جديد</button><button class="s" onclick="show('vRec')">نسيت كلمة المرور؟</button></div>
+ </div>
+
+ <div class="card hide" id="vReg">
+  <h2>إنشاء حساب جديد</h2>
+  <label>اسم المستخدم</label><input id="ru" autocomplete="off">
+  <label>رقم الجوال مع رمز الدولة (مثال: 9665XXXXXXXX)</label><input id="rph" inputmode="numeric" placeholder="9665XXXXXXXX">
+  <label>كلمة المرور (6 أحرف على الأقل)</label><input id="rp" type="password">
+  <label>تأكيد كلمة المرور</label><input id="rp2" type="password">
+  <div class="row"><button onclick="regStart()">إرسال رمز التأكيد عبر واتساب</button><button class="s" onclick="show('vLogin')">رجوع</button></div>
+  <div id="regV" class="hide">
+   <div class="msg">فُتح واتساب برسالة جاهزة تحتوي الرمز إلى رقمك. اضغط «إرسال» ثم أدخل الرمز هنا. <a class="l" onclick="reopenWa()">إعادة فتح واتساب</a></div>
+   <input id="rc" inputmode="numeric" maxlength="6" placeholder="رمز التأكيد (6 أرقام)">
+   <button onclick="regFinish()">تأكيد وإنشاء الحساب</button>
+  </div>
+ </div>
+
+ <div class="card hide" id="vRec">
+  <h2>استرداد الحساب</h2>
+  <label>اسم المستخدم</label><input id="cu">
+  <label>رقم الجوال المسجل</label><input id="cph" inputmode="numeric">
+  <div class="row"><button onclick="recStart()">إرسال رمز الاسترداد عبر واتساب</button><button class="s" onclick="show('vLogin')">رجوع</button></div>
+  <div id="recV" class="hide">
+   <div class="msg">أرسل الرسالة من واتساب ثم أدخل الرمز وكلمة المرور الجديدة. <a class="l" onclick="reopenWa()">إعادة فتح واتساب</a></div>
+   <input id="cc" inputmode="numeric" maxlength="6" placeholder="رمز الاسترداد">
+   <input id="cp" type="password" placeholder="كلمة المرور الجديدة">
+   <button onclick="recFinish()">تغيير كلمة المرور</button>
+  </div>
+ </div>
+ <p class="note">بياناتك تُحفظ على هذا الجهاز فقط (داخل المتصفح). استخدم «نسخ احتياطي» لنقلها بين الأجهزة.</p>
+</div>
+
+<!-- التطبيق -->
+<div id="app" class="hide">
+ <div class="top"><h1>🗂️ مستنداتي</h1><div class="row"><span id="who" class="note"></span><button class="s" onclick="pinSetup()">🔒 رقم سري</button><button class="s" onclick="logout()">خروج</button></div></div>
+ <div class="tabs">
+  <button onclick="tab('tDocs')">🗂️<br>المستندات</button>
+  <button onclick="tab('tAdd')">➕<br>إضافة</button>
+  <button onclick="tab('tBk')">🔄<br>نسخ احتياطي</button>
+ </div>
+
+ <div id="tDocs">
+  <input id="q" placeholder="🔍 بحث بالاسم أو التصنيف" oninput="render()"><select id="fc" onchange="render()"></select>
+  <div id="list"></div>
+ </div>
+
+ <div id="tAdd" class="card hide">
+  <h2>إضافة مستند</h2>
+  <label>الملف (PDF أو أي صيغة صورة)</label>
+  <input id="af" type="file" accept="application/pdf,image/*" multiple>
+  <label>التصنيف (اختياري)</label><select id="ac"></select>
+  <button onclick="addDocs()">حفظ</button>
+ </div>
+
+ <div id="tBk" class="card hide">
+  <h2>التصدير</h2>
+  <p class="note">ينزّل ملف نسخة احتياطية يحوي كل مستنداتك.</p>
+  <button onclick="exportAll()">⬇️ تصدير كل المستندات</button>
+  <h2 style="margin-top:18px">الاستيراد</h2>
+  <p class="note">اختر ملف نسخة احتياطية سبق تصديره من هذا البرنامج.</p>
+  <input id="imp" type="file" accept=".json,application/json">
+  <button onclick="importAll()">⬆️ استيراد</button>
+ </div>
+</div>
+</div>
+
+<!-- نافذة -->
+<div id="modal" onclick="if(event.target===this)closeM()"><div class="card" id="mbody"></div></div>
+
+<script src="js/app.js"></script>
+<script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
